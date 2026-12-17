@@ -153,7 +153,7 @@ export function buildNativeKeyboard(p, { theme = 'dark', orientation = 'portrait
           const hints = [];
           for (const direction of ['Up','Down']) {
             const action = cell[`swipe${direction}Action`];
-            if (!action || action === 'none'||hiddenSwipeHint(key.id,action)) continue;
+            if (!action || action === 'none'||key.id==='space'||hiddenSwipeHint(key.id,action)) continue;
             const hintName = `${name}_swipe${direction}_hint`, presentation = p.behavior.hintStyle === 'icons' ? actionStyle(action) : {buttonStyleType:'text',text:actionLabel(action)};
             const hintPresentation = presentation.buttonStyleType === 'text' ? {...presentation,text:[...String(presentation.text)].slice(0,3).join('')} : presentation;
             foreground(root,hintName,'',a,key.role === 'letter' ? 7 : 6,hintPresentation);

@@ -67,3 +67,12 @@ test('☰ 只在原生匯出上移，預覽維持置中',()=>{
   const html=renderKeyboard(p,{locale:'zh',theme:'dark',orientation:'portrait',page:'main'}).html.match(/<button[^>]*data-cell="tool_menu"[^>]*>[\s\S]*?<\/button>/)[0];
   assert.ok(!html.includes('30%'));
 });
+
+test('空白鍵自訂上下滑仍匯出動作，但鍵面不顯示提示文字',()=>{
+  const p=createProject();p.keys['zh:space']={swipeUpAction:{combine:['enter',{symbol:'.'}]}};
+  const root=buildNativeKeyboard(p);
+  assert.deepEqual(root.key_space.swipeUpAction,{combine:['enter',{symbol:'.'}]});
+  assert.equal(root.key_space_swipeUp_hint,undefined);
+  const html=renderKeyboard(p,{locale:'zh',theme:'dark',orientation:'portrait',page:'main'}).html.match(/<button[^>]*data-cell="key_space"[^>]*>[\s\S]*?<\/button>/)[0];
+  assert.ok(!/>動作</.test(html));
+});
