@@ -60,3 +60,10 @@ test('空白鍵可選單純原碼上屏：輸入中只回車，平時輸入空�
   const root={key_space:{action:{symbol:' '},preeditStateAction:'enter'}};
   p.behavior.spaceAction='candidate';applyKeyPresentation(root,p);assert.equal(root.key_space.action,'space');assert.equal(root.key_space.preeditStateAction,undefined);
 });
+
+test('☰ 只在原生匯出上移，預覽維持置中',()=>{
+  const p=createProject(),root=buildNativeKeyboard(p),fg=root[root.tool_menu.foregroundStyle];
+  assert.equal(fg.center.y,0.42);
+  const html=renderKeyboard(p,{locale:'zh',theme:'dark',orientation:'portrait',page:'main'}).html.match(/<button[^>]*data-cell="tool_menu"[^>]*>[\s\S]*?<\/button>/)[0];
+  assert.ok(!html.includes('42%'));
+});

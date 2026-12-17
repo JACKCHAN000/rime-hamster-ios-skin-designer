@@ -50,7 +50,7 @@ function insetsCss(insets = {}) { return `${number(insets.top)}px ${number(inset
 function previewForegroundStyle(cellName,style){
   // The 50% menu glyph correction is for iPhone rendering, not web/PNG fonts.
   return cellName==='tool_menu'&&style?.buttonStyleType==='text'&&style.text==='☰'&&style.fontSize===27
-    ?{...style,fontSize:18}:style;
+    ?{...style,fontSize:18,center:{...(style.center||{}),y:0.5}}:style;
 }
 export function layerHtml(style, view, textOverride) {
   if (!style || typeof style !== 'object') return '';
