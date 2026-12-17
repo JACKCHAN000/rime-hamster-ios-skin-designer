@@ -33,7 +33,7 @@ export function appShell(p) {
 }
 const heading = (number,title,description) => `<div class="panel-heading"><span class="panel-step">${number}</span><h2>${title}</h2><p>${description}</p></div>`;
 function spaceBehaviorEditor(p){
-  return `<section class="control-section">${label('空白鍵點按行為')}${select('behavior.spaceAction',p.behavior.spaceAction||'candidate',SPACE_ACTIONS)}<p class="field-hint">選擇「原碼上屏」後，輸入中先執行回車再空格，保留目前輸入的字母；沒有編碼時仍只輸入空格。原本的空白鍵字面與滑動快捷保留。</p></section>`;
+  return `<section class="control-section">${label('空白鍵點按行為')}${select('behavior.spaceAction',p.behavior.spaceAction||'candidate',SPACE_ACTIONS)}<p class="field-hint">「原碼上屏，再加空格」會在輸入中先回車再空格；「原碼上屏」只回車，保留目前輸入的字母、不加空格。沒有編碼時兩者都只輸入空格。原本的空白鍵字面與滑動快捷保留。</p></section>`;
 }
 function schemaBindingEditor(p){
   const binding=p.schemaBinding||{...DEFAULT_SCHEMA_BINDING,enabled:false};

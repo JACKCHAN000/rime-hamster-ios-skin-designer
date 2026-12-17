@@ -27,7 +27,7 @@ test('中英文句號及長按分開設定，英文的句號快捷輸出半形',
   const p=createProject(),root=buildNativeKeyboard(p),period=root.key_period;
   assert.deepEqual(period.action,{symbol:'。'});
   const legacy=root[period.hintSymbolsStyle];
-  assert.equal(period.hintSymbolsGridStyle,undefined);assert.equal(legacy.selectedIndex,1);
+  assert.equal(period.hintSymbolsGridStyle,undefined);assert.equal(legacy.selectedIndex,3);
   assert.deepEqual(legacy.symbolStyles.map((name)=>root[name].action.symbol),['，','。',',','.','!','?']);assert.equal(period.repeatAction,undefined);
   for(const theme of ['dark','light'])for(const orientation of ['portrait','landscape'])for(const page of ['main','symbols1','symbols2']){
     const en=buildNativeKeyboard(p,{theme,orientation,page,locale:'en'}),hint=en[en.key_period.hintSymbolsStyle];

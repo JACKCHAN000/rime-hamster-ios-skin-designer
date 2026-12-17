@@ -49,3 +49,14 @@ test('舊草稿補入透明度與空白選項，舊生成底色可調透明並�
   assert.deepEqual(validateProject(p),[]);p.metrics.backgroundOpacity=101;assert.ok(validateProject(p).some(error=>error.includes('底色不透明度')));
   p.metrics.backgroundOpacity=1;p.behavior.spaceAction='invalid';assert.ok(validateProject(p).some(error=>error.includes('空白鍵')));
 });
+
+test('空白鍵可選單純原碼上屏：輸入中只回車，平時輸入空格，可切回一般空白',async()=>{
+  const {createProject,keyboardRows,validateProject}=await import('../src/model.js');
+  const p=createProject();assert.equal(p.behavior.spaceAction,'candidate');
+  p.behavior.spaceAction='raw';assert.deepEqual(validateProject(p),[]);
+  const space=keyboardRows(p).flat().find((k)=>k.id==='space');
+  assert.deepEqual(space.action,{symbol:' '});assert.equal(space.preeditStateAction,'enter');
+  const {applyKeyPresentation}=await import('../src/presentation-settings.js');
+  const root={key_space:{action:{symbol:' '},preeditStateAction:'enter'}};
+  p.behavior.spaceAction='candidate';applyKeyPresentation(root,p);assert.equal(root.key_space.action,'space');assert.equal(root.key_space.preeditStateAction,undefined);
+});

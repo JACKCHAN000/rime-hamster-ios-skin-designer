@@ -36,3 +36,12 @@ test('原生數字頁的明確自訂排列保持原樣',()=>{
   assert.equal(isLegacyNumericLayout(custom.keyboardLayout),false);
   const root=buildNativeKeyboard(p,{page:'numeric'});assert.deepEqual(root.keyboardLayout,custom.keyboardLayout);assert.equal(root.key_digit_0.size.width,'2/4');
 });
+
+test('數字頁 6 旁為冒號鍵，返回鍵長按切符號鍵盤',async()=>{
+  const {createProject,keyboardRows}=await import('../src/model.js');
+  const p=createProject(),rows=keyboardRows(p,{page:'numeric',locale:'zh'});
+  assert.deepEqual(rows[1].at(-1).action,{symbol:':'});assert.equal(rows[1].at(-1).label,':');
+  const back=rows[3][0];assert.equal(back.action,'returnPrimaryKeyboard');assert.deepEqual(back.holdAction,{keyboardType:'symbolic'});
+  const {buildNativeKeyboard}=await import('../src/native.js');
+  const root=buildNativeKeyboard(p,{page:'numeric',locale:'zh'});assert.ok(root.key_numeric.hintSymbolsStyle);
+});

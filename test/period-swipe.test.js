@@ -16,7 +16,7 @@ test('中英文句號兩方向送 RIME 字元，匯出保留動作並隱藏提�
     assert.deepEqual(period.action,{symbol:locale==='en'?'.':'。'});
     for(const dy of [-40,40])assert.deepEqual(releaseDecision({held:false,dx:0,dy,info:{cell:period}},root),{kind:'swipe',action:{character:'/'}});
     assert.equal(root.key_period_swipeUp_hint,undefined);assert.equal(root.key_period_swipeDown_hint,undefined);
-    const hold=createHoldModel(root,period,view);assert.ok(!hold.choices.some((choice)=>choice.label==='/'));assert.deepEqual(hold.choices[hold.selected.col].action,period.action);
+    const hold=createHoldModel(root,period,view);assert.ok(!hold.choices.some((choice)=>choice.label==='/'));assert.deepEqual(hold.choices[hold.selected.col].action,{symbol:'.'});
     const preview=renderKeyboard(p,view),button=preview.html.match(/<button[^>]*data-cell="key_period"[^>]*>[\s\S]*?<\/button>/)[0];
     assert.ok(!button.includes('上滑：/'));assert.ok(!button.includes('下滑：/'));
   }

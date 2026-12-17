@@ -3,7 +3,7 @@ import {DEFAULT_SCHEMA_BINDING,bindLanguageAction} from './schema-binding.js';
 import {collectionStyles} from './collection-style.js';
 import {DEFAULT_SWIPE_HINTS,chineseLegend} from './presentation-settings.js';
 import {keyboardBoardColor} from './keyboard-material.js';
-import {rawSpaceAction,literalSpaceAction} from './space-behavior.js';
+import {spacePreeditAction,literalSpaceAction} from './space-behavior.js';
 export const PROJECT_FORMAT = 'hamster-skin-studio';
 export const PROJECT_VERSION = 1;
 export const clone = (value) => structuredClone(value);
@@ -246,7 +246,7 @@ export function validateProject(p) {
   if (p.behavior?.bottomRow !== undefined && !['enhanced','legacy'].includes(p.behavior.bottomRow)) errors.push('底列配置不支援。');
   if (p.behavior?.swipePreset !== undefined && !['reference','full','off'].includes(p.behavior.swipePreset)) errors.push('滑動預設不支援。');
   if (p.behavior?.hintStyle !== undefined && !['text','icons'].includes(p.behavior.hintStyle)) errors.push('提示樣式不支援。');
-  if(p.behavior?.spaceAction!==undefined&&!['candidate','rawThenSpace'].includes(p.behavior.spaceAction))errors.push('空白鍵行為不支援。');
+  if(p.behavior?.spaceAction!==undefined&&!['candidate','rawThenSpace','raw'].includes(p.behavior.spaceAction))errors.push('空白鍵行為不支援。');
   if(p.schemaBinding!==undefined){
     if(!object(p.schemaBinding)||typeof p.schemaBinding.enabled!=='boolean')errors.push('方案綁定設定不正確。');
     else for(const [locale,label] of [['zh','中文'],['en','英文']]){
@@ -290,7 +290,7 @@ export function resolveAppearance(p, theme) {
 function control(id, label, role, action, width = 1) { return { id, label, role, action, width }; }
 function symbolTarget(kind, locale) { return kind === 'hamster' ? 'symbolic' : `ios_${locale}_symbols_1`; }
 export function keyboardRows(p, { page = 'main', locale = 'zh', shifted = false, capsLocked=false } = {}) {
-  const space=(width)=>({...control('space','␣','space',p.behavior.spaceAction==='rawThenSpace'?literalSpaceAction():'space',width),...(p.behavior.spaceAction==='rawThenSpace'?{preeditStateAction:rawSpaceAction()}:{})});
+  const space=(width)=>{const preedit=spacePreeditAction(p.behavior.spaceAction);return {...control('space','␣','space',preedit?literalSpaceAction():'space',width),...(preedit?{preeditStateAction:preedit}:{})};};
   const symbolKey = control('symbols', 'symbols', 'function', { keyboardType: symbolTarget(p.behavior.symbolTap, locale) }, 1.05);
   if (p.behavior.symbolHold !== 'none') symbolKey.holdAction = { keyboardType: symbolTarget(p.behavior.symbolHold, locale) };
   const bottom = () => {
@@ -299,7 +299,7 @@ export function keyboardRows(p, { page = 'main', locale = 'zh', shifted = false,
       const start = onSymbols ? control('return','back','function','returnPrimaryKeyboard',1.05) : symbolKey;
       const numeric = control('numeric',page === 'numeric' ? 'back' : '123','function',page === 'numeric' ? 'returnPrimaryKeyboard' : {keyboardType:locale === 'zh' ? 'numeric' : 'studio_en_numeric'},1.05);
       const period = control('period',locale==='en'?'.':'。','symbol',{symbol:locale==='en'?'.':'。'},0.95);
-      period.longPress = {rows:[locale==='en'?[',','.','!','?']:['，','。',',','.','!','?']],selected:{row:0,col:1}};
+      period.longPress = {rows:[locale==='en'?[',','.','!','?']:['，','。',',','.','!','?']],selected:{row:0,col:locale==='en'?1:3}};
       return [start,numeric,control('language',locale==='en'?'EN':'中','function',languageAction(locale,p.schemaBinding),1.15),space(3.65),period,control('enter','return','enter','enter',2.15)];
     }
     const start = page === 'main' ? symbolKey : control('return', 'back', 'function', 'returnPrimaryKeyboard', 1.2);
@@ -315,9 +315,9 @@ export function keyboardRows(p, { page = 'main', locale = 'zh', shifted = false,
     const operator = (id,label,value=label) => control(`numeric_${id}`,label,'symbol',{symbol:value},5);
     rows = [
       [operator('plus','+'),operator('minus','−','-'),digit(1),digit(2),digit(3),control('backspace','backspace','function','backspace',7)],
-      [operator('multiply','*'),operator('divide','/'),digit(4),digit(5),digit(6),{...symbolKey,width:7}],
+      [operator('multiply','*'),operator('divide','/'),digit(4),digit(5),digit(6),{...operator('colon',':'),width:7}],
       [operator('open_paren','('),operator('close_paren',')'),digit(7),digit(8),digit(9),control('enter','return','enter','enter',7)],
-      [control('numeric','back','function','returnPrimaryKeyboard',5),control('language',locale==='en'?'EN':'中','function',languageAction(locale,p.schemaBinding),5),{...operator('dot','.'),width:9},digit(0),{...operator('equal','='),width:9},space(7)],
+      [{...control('numeric','back','function','returnPrimaryKeyboard',5),holdAction:{keyboardType:symbolTarget(p.behavior.symbolHold==='none'?p.behavior.symbolTap:p.behavior.symbolHold,locale)}},control('language',locale==='en'?'EN':'中','function',languageAction(locale,p.schemaBinding),5),{...operator('dot','.'),width:9},digit(0),{...operator('equal','='),width:9},space(7)],
     ];
   } else {
     const n = page === 'symbols2' ? 1 : 0;

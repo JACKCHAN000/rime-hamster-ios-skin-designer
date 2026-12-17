@@ -91,7 +91,7 @@ function baseRoot(p, theme, orientation,locale) {
     const fg = foreground(root, `${name}_fg`, id === 'menu' ? '☰' : id === 'language' ? 'EN' : id, a, id==='menu'?27:id==='symbols'?14:18);
     root[name] = { type: 'button', foregroundStyle: fg, action: clone(option[2]) };
     root[name].bounds={alignment:'center',width:28,height:28};
-    root[fg].fontWeight='medium';root[fg].center={x:0.5,y:0.5};root[fg].contentMode='center';
+    root[fg].fontWeight='medium';root[fg].center={x:0.5,y:id==='menu'?0.42:0.5};root[fg].contentMode='center';
     if(root[fg].buttonStyleType==='systemImage')root[fg].fontSize=17;
     if (id === 'language') {
       root[name].action=languageAction(locale,p.schemaBinding);bindLanguageState(root,root[name],name,a,true,locale);

@@ -118,6 +118,7 @@ function perform(action,{forceInput=false}={}) {
     paper.setRangeText('',start,end,'end');return;
   }
   if (action === 'space') return insertText(' ',forceInput);
+  if(action==='enter'&&view.preedit){const inserted=insertText('ab',forceInput);if(inserted)changeView({preedit:false,candidates:'none'});return;}
   if (action === 'enter') return insertText('\n',forceInput);
   if (action === 'dismissKeyboard') { toast('在元書會收起鍵盤。');return; }
   if (view.testing) toast('此動作已保留，請在元書內測試。');

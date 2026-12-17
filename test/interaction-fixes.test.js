@@ -50,15 +50,15 @@ test('原鍵長按送給 RIME，Shift 狀態仍正確，單方向不造出多餘
   assert.equal(x.choices.length,2);assert.equal(x.selected.col,1);
   const en=buildNativeKeyboard(p,{locale:'en'}),upper=createHoldModel(en,en.key_q,{...view,locale:'en',shifted:true});assert.deepEqual(upper.choices[1].action,{character:'Q'});
 });
-test('句號單行長按預選句號，直接指向面板格子可選取，選中標記與輸出動作一致',()=>{
+test('句號單行長按預選半形點，直接指向面板格子可選取，選中標記與輸出動作一致',()=>{
   const root=buildNativeKeyboard(createProject()),model=createHoldModel(root,root.key_period,view);
-  assert.equal(model.singleRow,true);assert.equal(model.selected.col,1);assert.ok(holdMarkup(model).includes('aria-selected="true"'));assert.ok(holdMarkup(model).includes('hold-choice active'));
+  assert.equal(model.singleRow,true);assert.equal(model.selected.col,3);assert.ok(holdMarkup(model).includes('aria-selected="true"'));assert.ok(holdMarkup(model).includes('hold-choice active'));
   assert.equal(root.hintSelected.normalColor,root.hintSelected.highlightColor);assert.ok(root.hintSelected.normalColor);
   const rectangles=model.choices.map((c)=>({row:0,col:c.col,left:20+c.col*44,right:62+c.col*44,top:10,bottom:54}));
   const selected=selectHoldAtPoint(model.hint,model.rows,model.origin,70,-120,{x:20+4*44+10,y:30},rectangles,{left:16,right:290,top:6,bottom:58},{singleRow:true});
   assert.deepEqual(selected,{row:0,col:4});
   const result=releaseDecision({...model,held:true,selected},model.choiceRoot);assert.deepEqual(result,{kind:'hold',action:{symbol:'!'}});
-  const vertical=selectHoldAtPoint(model.hint,model.rows,model.origin,0,-50,{x:1,y:100},[],null,{singleRow:true});assert.equal(vertical.col,1);
+  const vertical=selectHoldAtPoint(model.hint,model.rows,model.origin,0,-50,{x:1,y:100},[],null,{singleRow:true});assert.equal(vertical.col,3);
 });
 test('長按選字在編輯模式也能插入試打區，一般編輯點按不會誤輸入',()=>{
   const paper={value:'甲乙',selectionStart:1,selectionEnd:1,setRangeText(text,start,end){this.value=this.value.slice(0,start)+text+this.value.slice(end);this.selectionStart=this.selectionEnd=start+text.length;}};
